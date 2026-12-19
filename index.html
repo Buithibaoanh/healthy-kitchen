@@ -14,6 +14,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -65,6 +66,10 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-db-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+            <i data-lucide="database" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span id="db-status-label">Kết nối DB</span>
+          </button>
           <button id="btn-install-guide" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             <span>Cài lên ĐT</span>
@@ -812,6 +817,58 @@
     </div>
   </div>
 
+  <!-- MODAL: CÀI ĐẶT KẾT NỐI DATABASE (SUPABASE) -->
+  <div id="modal-db-settings" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="database" class="w-5 h-5 text-emerald-600"></i>
+            <span>Kết nối Database (Supabase)</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Đồng bộ đơn hàng, phiếu nhập, khách hàng giữa máy tính & điện thoại</p>
+        </div>
+        <button type="button" id="close-db-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-db-settings" class="p-6 overflow-y-auto space-y-4">
+        <div id="db-sync-banner" class="text-xs rounded-xl px-3.5 py-2.5 border bg-slate-50 border-slate-200 text-slate-600">
+          Trạng thái: Chưa kết nối Supabase (đang lưu tạm trên máy này).
+        </div>
+
+        <div>
+          <label for="db-url" class="block text-xs font-semibold text-slate-700 mb-1">Project URL *</label>
+          <input id="db-url" type="url" placeholder="https://xxxxxxxx.supabase.co" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="db-anon-key" class="block text-xs font-semibold text-slate-700 mb-1">Anon / Public Key *</label>
+          <textarea id="db-anon-key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btn-db-pull" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>Tải dữ liệu từ DB về máy</span>
+          </button>
+          <button type="button" id="btn-db-push" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Đẩy dữ liệu máy lên DB</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="btn-db-disconnect" class="px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-lg">Ngắt kết nối</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancel-db-modal" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Đóng</button>
+            <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm">Lưu & Kết nối</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -823,6 +880,148 @@
       const STORAGE_KEY_CATEGORIES = 'healthy_food_categories_v1';
       const STORAGE_KEY_UNITS = 'healthy_food_units_v1';
       const STORAGE_KEY_IMPORTS = 'healthy_food_imports_v1';
+      const STORAGE_KEY_DB_CFG = 'healthy_food_supabase_cfg_v1';
+
+      function getDbConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_DB_CFG);
+          if (!raw) return { url: '', key: '' };
+          const obj = JSON.parse(raw);
+          return { url: String(obj.url || '').trim(), key: String(obj.key || '').trim() };
+        } catch (e) {
+          return { url: '', key: '' };
+        }
+      }
+
+      let dbClient = null;
+      let lastSyncText = '';
+
+      function initDbClient() {
+        const cfg = getDbConfig();
+        if (window.supabase && cfg.url.startsWith('https://') && cfg.key.length > 20) {
+          try {
+            dbClient = window.supabase.createClient(cfg.url, cfg.key);
+            updateDbBadge('connected');
+            return true;
+          } catch (e) {
+            dbClient = null;
+          }
+        }
+        dbClient = null;
+        updateDbBadge('disconnected');
+        return false;
+      }
+
+      function updateDbBadge(status, note = '') {
+        const label = document.getElementById('db-status-label');
+        const banner = document.getElementById('db-sync-banner');
+        if (!label || !banner) return;
+        if (status === 'connected') {
+          label.textContent = 'DB Online';
+          label.className = 'text-emerald-700 font-semibold';
+          banner.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-50 border-emerald-200 text-emerald-800';
+          banner.textContent = note || (lastSyncText ? `Đã kết nối Supabase • Đồng bộ gần nhất lúc ${lastSyncText}` : 'Đã kết nối Supabase • Sẵn sàng đồng bộ tự động.');
+        } else if (status === 'syncing') {
+          label.textContent = 'Đang đồng bộ...';
+          banner.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-blue-50 border-blue-200 text-blue-800';
+          banner.textContent = note || 'Đang đồng bộ dữ liệu với Supabase...';
+        } else if (status === 'error') {
+          label.textContent = 'Lỗi DB';
+          label.className = 'text-rose-600 font-semibold';
+          banner.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-rose-50 border-rose-200 text-rose-800';
+          banner.textContent = note || 'Không thể kết nối Supabase. Vui lòng kiểm tra URL, Key và bảng app_store.';
+        } else {
+          label.textContent = 'Kết nối DB';
+          label.className = '';
+          banner.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-slate-50 border-slate-200 text-slate-600';
+          banner.textContent = 'Trạng thái: Chưa kết nối Supabase (đang lưu tạm trên máy này).';
+        }
+      }
+
+      async function pushKeyToCloud(key, value) {
+        if (!dbClient) return;
+        try {
+          const { error } = await dbClient.from('app_store').upsert({
+            key,
+            value,
+            updated_at: new Date().toISOString()
+          });
+          if (error) throw error;
+          const now = new Date();
+          lastSyncText = now.toTimeString().slice(0, 5);
+          updateDbBadge('connected');
+        } catch (err) {
+          updateDbBadge('error', 'Lỗi đẩy dữ liệu lên DB: ' + (err.message || err));
+        }
+      }
+
+      async function pushAllToCloud(showMessage = false) {
+        if (!dbClient) {
+          if (showMessage) showToast('Vui lòng nhập Project URL & Key trước!', 'error');
+          return;
+        }
+        updateDbBadge('syncing', 'Đang đẩy toàn bộ dữ liệu máy này lên Supabase...');
+        const pairs = [
+          [STORAGE_KEY_PRODUCTS, state.products],
+          [STORAGE_KEY_ORDERS, state.orders],
+          [STORAGE_KEY_IMPORTS, state.imports],
+          [STORAGE_KEY_CUSTOMERS, state.customers],
+          [STORAGE_KEY_CATEGORIES, state.categories],
+          [STORAGE_KEY_UNITS, state.units]
+        ];
+        try {
+          const rows = pairs.map(([key, value]) => ({
+            key,
+            value,
+            updated_at: new Date().toISOString()
+          }));
+          const { error } = await dbClient.from('app_store').upsert(rows);
+          if (error) throw error;
+          const now = new Date();
+          lastSyncText = now.toTimeString().slice(0, 5);
+          updateDbBadge('connected');
+          if (showMessage) showToast('Đã đẩy toàn bộ dữ liệu lên Supabase!');
+        } catch (err) {
+          updateDbBadge('error', 'Lỗi đẩy dữ liệu: ' + (err.message || err));
+          if (showMessage) showToast('Lỗi khi đẩy lên DB. Kiểm tra lại SQL policy!', 'error');
+        }
+      }
+
+      async function pullAllFromCloud(showMessage = false) {
+        if (!dbClient) {
+          if (showMessage) showToast('Vui lòng nhập Project URL & Key trước!', 'error');
+          return;
+        }
+        updateDbBadge('syncing', 'Đang tải dữ liệu từ Supabase...');
+        try {
+          const { data, error } = await dbClient.from('app_store').select('key, value');
+          if (error) throw error;
+          const map = {};
+          (data || []).forEach(r => { map[r.key] = r.value; });
+          const applyLocal = (k, field) => {
+            if (Array.isArray(map[k])) {
+              state[field] = map[k];
+              try { localStorage.setItem(k, JSON.stringify(map[k])); } catch (e) {}
+            }
+          };
+          applyLocal(STORAGE_KEY_PRODUCTS, 'products');
+          applyLocal(STORAGE_KEY_ORDERS, 'orders');
+          applyLocal(STORAGE_KEY_IMPORTS, 'imports');
+          applyLocal(STORAGE_KEY_CUSTOMERS, 'customers');
+          applyLocal(STORAGE_KEY_CATEGORIES, 'categories');
+          applyLocal(STORAGE_KEY_UNITS, 'units');
+          const now = new Date();
+          lastSyncText = now.toTimeString().slice(0, 5);
+          updateDbBadge('connected');
+          renderAll();
+          if (showMessage) {
+            showToast((data && data.length > 0) ? 'Đã tải dữ liệu mới nhất từ Supabase!' : 'DB đang trống. Bạn có thể bấm "Đẩy dữ liệu máy lên DB".', 'info');
+          }
+        } catch (err) {
+          updateDbBadge('error', 'Lỗi tải từ DB: ' + (err.message || err));
+          if (showMessage) showToast('Lỗi kết nối Supabase. Kiểm tra URL/Key!', 'error');
+        }
+      }
 
       const DEFAULT_CATEGORIES = ['Xúc xích', 'Chả gà', 'Combo', 'Khác'];
       const DEFAULT_UNITS = [
@@ -873,6 +1072,7 @@
         } catch (e) {
           // Ignore storage quota / sandbox errors
         }
+        pushKeyToCloud(key, value);
       }
 
       let state = {
@@ -976,7 +1176,6 @@
         document.getElementById('view-products').classList.toggle('hidden', tab !== 'products');
         document.getElementById('view-customers').classList.toggle('hidden', tab !== 'customers');
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
       }
 
       function renderDashboard() {
@@ -1900,7 +2099,6 @@
       function closeTaxonomyModal() {
         document.getElementById('modal-taxonomy').classList.add('hidden');
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
       }
 
       function closeProductModal() {
@@ -2058,7 +2256,6 @@
 
         saveStorage(STORAGE_KEY_ORDERS, state.orders);
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
         showToast(added > 0 ? `Đã nạp ${added} đơn hàng, khách hàng & phiếu nhập mẫu!` : 'Dữ liệu mẫu đã có sẵn trong danh sách.');
       }
 
@@ -2277,7 +2474,6 @@
         saveStorage(STORAGE_KEY_ORDERS, state.orders);
         closeOrderModal();
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
       });
 
       ['orders-tbody', 'orders-mobile-list'].forEach(elId => {
@@ -2289,7 +2485,6 @@
               order.status = e.target.value;
               saveStorage(STORAGE_KEY_ORDERS, state.orders);
               renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
               showToast(`Đã đổi trạng thái ${order.code} → ${order.status}`);
             }
           }
@@ -2305,7 +2500,6 @@
               state.orders = state.orders.filter(o => o.id !== orderId);
               saveStorage(STORAGE_KEY_ORDERS, state.orders);
               renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
               showToast('Đã xóa đơn hàng.');
             });
           }
@@ -2323,7 +2517,6 @@
             state.imports = state.imports.filter(i => i.id !== impId);
             saveStorage(STORAGE_KEY_IMPORTS, state.imports);
             renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
             showToast('Đã xóa phiếu nhập.');
           });
         }
@@ -2337,7 +2530,6 @@
             order.status = e.target.value;
             saveStorage(STORAGE_KEY_ORDERS, state.orders);
             renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
             showToast(`Đã đổi trạng thái ${order.code} → ${order.status}`);
           }
         }
@@ -2357,7 +2549,6 @@
             state.orders = state.orders.filter(o => o.id !== orderId);
             saveStorage(STORAGE_KEY_ORDERS, state.orders);
             renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
             showToast('Đã xóa đơn hàng.');
           });
         }
@@ -2479,7 +2670,6 @@
         saveStorage(STORAGE_KEY_PRODUCTS, state.products);
         closeProductModal();
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
       });
 
       document.getElementById('products-grid').addEventListener('click', e => {
@@ -2496,7 +2686,6 @@
             state.products = state.products.filter(p => p.id !== prodId);
             saveStorage(STORAGE_KEY_PRODUCTS, state.products);
             renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
             showToast('Đã xóa sản phẩm.');
           });
         }
@@ -2540,7 +2729,6 @@
         saveStorage(STORAGE_KEY_CUSTOMERS, state.customers);
         closeCustomerModal();
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
       });
 
       document.getElementById('customers-grid').addEventListener('click', e => {
@@ -2562,7 +2750,6 @@
             state.customers = state.customers.filter(c => c.id !== custId);
             saveStorage(STORAGE_KEY_CUSTOMERS, state.customers);
             renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
             showToast('Đã xóa khách hàng.');
           });
         }
@@ -2676,7 +2863,6 @@
         saveStorage(STORAGE_KEY_IMPORTS, state.imports);
         closeImportModal();
         renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
       });
 
       document.getElementById('imports-tbody').addEventListener('click', e => {
@@ -2693,7 +2879,6 @@
             state.imports = state.imports.filter(i => i.id !== impId);
             saveStorage(STORAGE_KEY_IMPORTS, state.imports);
             renderAll();
-      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
             showToast('Đã xóa phiếu nhập.');
           });
         }
@@ -2705,8 +2890,50 @@
         closeConfirm();
       });
 
+      document.getElementById('btn-db-settings').addEventListener('click', () => {
+        const cfg = getDbConfig();
+        document.getElementById('db-url').value = cfg.url;
+        document.getElementById('db-anon-key').value = cfg.key;
+        document.getElementById('modal-db-settings').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('close-db-modal').addEventListener('click', () => {
+        document.getElementById('modal-db-settings').classList.add('hidden');
+      });
+      document.getElementById('cancel-db-modal').addEventListener('click', () => {
+        document.getElementById('modal-db-settings').classList.add('hidden');
+      });
+      document.getElementById('form-db-settings').addEventListener('submit', async e => {
+        e.preventDefault();
+        const url = document.getElementById('db-url').value.trim().replace(/\/+$/, '');
+        const key = document.getElementById('db-anon-key').value.trim();
+        if (!url.startsWith('https://') || key.length < 20) {
+          showToast('URL hoặc Anon Key chưa đúng định dạng!', 'error');
+          return;
+        }
+        try { localStorage.setItem(STORAGE_KEY_DB_CFG, JSON.stringify({ url, key })); } catch (err) {}
+        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+      if (initDbClient()) {
+          await pullAllFromCloud(true);
+        }
+      });
+      document.getElementById('btn-db-pull').addEventListener('click', () => pullAllFromCloud(true));
+      document.getElementById('btn-db-push').addEventListener('click', () => pushAllToCloud(true));
+      document.getElementById('btn-db-disconnect').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY_DB_CFG); } catch (err) {}
+        dbClient = null;
+        lastSyncText = '';
+        document.getElementById('db-url').value = '';
+        document.getElementById('db-anon-key').value = '';
+        updateDbBadge('disconnected');
+        showToast('Đã ngắt kết nối Database.');
+      });
+
       renderAll();
       if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+      if (initDbClient()) {
+        pullAllFromCloud(false);
+      }
     })();
   </script>
 </body>
